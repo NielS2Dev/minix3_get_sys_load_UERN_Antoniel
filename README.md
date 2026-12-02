@@ -1,6 +1,8 @@
 # System Call `get_sys_load()` no MINIX 3.3.0
 
-> **Vídeo de demonstração:** [Assista à explicação e execução ao vivo no YouTube](https://youtu.be/dO5Bearb3hI)
+[![Demonstração da System Call get_sys_load() no MINIX 3.3.0](https://img.youtube.com/vi/dO5Bearb3hI/hqdefault.jpg)](https://youtu.be/dO5Bearb3hI)
+
+> **Vídeo de demonstração:** [Assista à explicação e execução ao vivo no YouTube](https://youtu.be/dO5Bearb3hI) *(clique na imagem acima ou no link)*
 
 Neste projeto da disciplina de Sistemas Operacionais, escolhi implementar a chamada de sistema (*system call*) `get_sys_load()` no **MINIX 3.3.0** para consultar a carga média (*load average*) da CPU no último minuto. Optei pela versão 3.3.0 por ser a mais recente do sistema e permitir trabalhar na prática com a comunicação entre camadas da sua arquitetura **microkernel**.
 
@@ -10,7 +12,11 @@ Neste projeto da disciplina de Sistemas Operacionais, escolhi implementar a cham
 
 Inicialmente tentei configurar tudo direto no VirtualBox do meu Linux (Zorin OS), mas enfrentei instabilidades no ambiente da máquina virtual que travaram o andamento. Para não perder tempo, montei a VM no VirtualBox do Windows usando a imagem oficial `minix_R3.3.0-588a35b.iso`.
 
+![Máquina Virtual configurada no VirtualBox](https://i.ibb.co/pjSVWgwZ/Captura-de-tela-de-2026-11-23-22-49-05.png)
+
 Como o console padrão do VirtualBox não permite copiar e colar comandos — e digitar trechos de código do sistema na mão aumentava muito o risco de erro —, configurei o redirecionamento de portas na rede NAT (`2222` no hospedeiro para `22` no MINIX) e passei a trabalhar via **SSH pelo PuTTY**.
+
+![Configuração de redirecionamento de porta SSH 2222 no VirtualBox](https://i.ibb.co/SXJ2V0NW/conf-ssh-virtual-box.png)
 
 ---
 
@@ -86,8 +92,6 @@ kill $PID
 ```
 
 ![Programa de teste e a carga subindo de 0.03 para 0.66](https://i.ibb.co/tTWpFyMN/programa-de-teste-e-a-carga-subindo.png)
-
-![Execução anterior do get_sys_load](https://i.ibb.co/pjSVWgwZ/Captura-de-tela-de-2026-11-23-22-49-05.png)
 
 ---
 
