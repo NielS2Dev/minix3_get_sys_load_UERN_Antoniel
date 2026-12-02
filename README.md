@@ -1,6 +1,6 @@
 # System Call `get_sys_load()` no MINIX 3.3.0
 
-> **Vídeo de demonstração:** [Assista à explicação e execução ao vivo no YouTube](COLOQUE_O_LINK_DO_YOUTUBE_AQUI)
+> **Vídeo de demonstração:** [Assista à explicação e execução ao vivo no YouTube](https://youtu.be/dO5Bearb3hI)
 
 Neste projeto da disciplina de Sistemas Operacionais, escolhi implementar a chamada de sistema (*system call*) `get_sys_load()` no **MINIX 3.3.0** para consultar a carga média (*load average*) da CPU no último minuto. Optei pela versão 3.3.0 por ser a mais recente do sistema e permitir trabalhar na prática com a comunicação entre camadas da sua arquitetura **microkernel**.
 
@@ -11,8 +11,6 @@ Neste projeto da disciplina de Sistemas Operacionais, escolhi implementar a cham
 Inicialmente tentei configurar tudo direto no VirtualBox do meu Linux (Zorin OS), mas enfrentei instabilidades no ambiente da máquina virtual que travaram o andamento. Para não perder tempo, montei a VM no VirtualBox do Windows usando a imagem oficial `minix_R3.3.0-588a35b.iso`.
 
 Como o console padrão do VirtualBox não permite copiar e colar comandos — e digitar trechos de código do sistema na mão aumentava muito o risco de erro —, configurei o redirecionamento de portas na rede NAT (`2222` no hospedeiro para `22` no MINIX) e passei a trabalhar via **SSH pelo PuTTY**.
-
-![Configuração da VM no VirtualBox e acesso via SSH](COLOQUE_O_LINK_DA_PRINT_1_AQUI)
 
 ---
 
@@ -25,6 +23,10 @@ Por seguir o modelo **microkernel**, o MINIX 3 isola os serviços do sistema em 
 3. **Cálculo no Process Manager (`servers/pm/table.c`, `proto.h` e `misc.c`):** Liguei o índice `48` na `table.c` à função `do_get_sys_load()`, implementada no `misc.c`. Lá dentro, ela consulta as rotinas internas do kernel `sys_getloadinfo()` e `sys_hz()` para calcular a média de processos na fila nos últimos 60 segundos.
 
 > **Detalhe que precisei resolver no código:** Como o retorno padrão de uma `_syscall()` no MINIX devolve um número inteiro (`int`), no *Process Manager* eu multiplico a carga média por `100` antes de responder, e na `libc` divido por `100.0` para entregar um `double` ao programa do usuário.
+
+### Código em C (`libc` e `Process Manager`)
+
+![Código em C da libc e do Process Manager](https://i.ibb.co/F4jcD6JB/c-digo-em-C-da-libc-e-do-Process-Manager.png)
 
 ### Arquivos Modificados e Criados
 
@@ -39,7 +41,7 @@ Para manter o repositório limpo sem subir o `/usr/src` inteiro do sistema, isol
 * `minix/lib/libc/sys/Makefile.inc` — Inclusão de `get_sys_load.c` na compilação da `libc`.
 * `teste_load.c` — Programa de teste criado para validar a chamada.
 
-![Arquivos modificados isolados no projeto](COLOQUE_O_LINK_DA_PRINT_2_AQUI)
+![Pasta com os 8 arquivos isolados para o GitHub](https://i.ibb.co/qM9YJZyb/pasta-com-os-8-arquivos-isolados-para-o-Git-Hub.png)
 
 ---
 
@@ -60,34 +62,32 @@ Durante essa etapa enfrentei alguns contratempos:
 * **`cc: not found`:** Ao tentar compilar o programa de teste com `cc`, descobri que o compilador nativo do MINIX 3.3.0 é o **`clang`**.
 * **Corte de texto ao colar no SSH:** Ao colar vários comandos `cp` de uma vez no PuTTY para separar os arquivos, o buffer cortou parte do caminho; conferi com o comando `find` e copiei os arquivos faltantes um por vez.
 
-![Compilação do PM e atualização da imagem de boot](COLOQUE_O_LINK_DA_PRINT_3_AQUI)
+![Compilação do PM e atualização do boot](https://i.ibb.co/4ZS800zs/compila-o-do-PM-e-atualiza-o-do-boot.png)
 
 Depois que tudo funcionou no Windows, desliguei o sistema com `shutdown -p now` e exportei a máquina virtual completa no formato **`.ova`** para rodar de volta no VirtualBox do meu Linux e testar direto pelo terminal via `ssh -p 2222 root@127.0.0.1`.
-
-![Exportação da VM pronta em formato OVA](COLOQUE_O_LINK_DA_PRINT_4_AQUI)
 
 ---
 
 ## Execução e Validação
 
-![Execução do get_sys_load](https://i.ibb.co/pjSVWgwZ/Captura-de-tela-de-2026-11-23-22-49-05.png)
-
-Para validar a syscall na prática, compilei `/root/teste_load.c` com o `clang` e comparei o resultado com a VM ociosa e após gerar estresse de CPU por 10 segundos:
+Para validar a syscall na prática, compilei `/root/teste_load.c` com o `clang` e comparei o resultado com a VM ociosa (**`0.03`**) e após gerar estresse de CPU por **20 segundos** (**`0.66`**):
 
 ```sh
 # 1. Compilar e rodar com o sistema ocioso
 clang /root/teste_load.c -o /root/teste_load
 /root/teste_load
 
-# 2. Gerar carga na CPU por 10 segundos e medir novamente
+# 2. Gerar carga na CPU por 20 segundos e medir novamente
 yes > /dev/null &
 PID=$!
-sleep 10
+sleep 20
 kill $PID
 /root/teste_load
 ```
 
-![Comparação da carga média antes e depois do estresse de CPU](COLOQUE_O_LINK_DA_PRINT_5_AQUI)
+![Programa de teste e a carga subindo de 0.03 para 0.66](https://i.ibb.co/tTWpFyMN/programa-de-teste-e-a-carga-subindo.png)
+
+![Execução anterior do get_sys_load](https://i.ibb.co/pjSVWgwZ/Captura-de-tela-de-2026-11-23-22-49-05.png)
 
 ---
 
